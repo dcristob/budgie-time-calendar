@@ -1,0 +1,20 @@
+[project]
+name = "budgie-time-calendar"
+version = "0.1.0"
+description = "Time and calendar applet for the Budgie panel."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "David Cristóbal" }]
+requires-python = ">=3.10"
+
+# Runtime is provided by Budgie's plugin host (system Python + PyGObject).
+# This project declares no runtime deps — they are guaranteed by the
+# Budgie environment. uv is used only for dev tooling (running pytest etc.).
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
