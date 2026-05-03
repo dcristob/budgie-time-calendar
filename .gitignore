@@ -1,0 +1,19 @@
+# AI-collab artifacts — never published
+CLAUDE.md
+docs/superpowers/
+
+# Build artifacts
+build/
+builddir/
+__pycache__/
+*.pyc
+*.pyo
+*.so
+
+# Editor / OS scratch
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
