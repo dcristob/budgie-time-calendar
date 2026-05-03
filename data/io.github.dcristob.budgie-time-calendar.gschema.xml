@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="io.github.dcristob.budgie-time-calendar.FirstDayOfWeek">
+    <value nick="locale" value="0"/>
+    <value nick="sun" value="1"/>
+    <value nick="mon" value="2"/>
+    <value nick="tue" value="3"/>
+    <value nick="wed" value="4"/>
+    <value nick="thu" value="5"/>
+    <value nick="fri" value="6"/>
+    <value nick="sat" value="7"/>
+  </enum>
+
+  <schema id="io.github.dcristob.budgie-time-calendar"
+          path="/com/solus-project/budgie-panel/instance/time-calendar/">
+    <key name="time-format" type="s">
+      <default>"%H:%M"</default>
+      <summary>Time format string</summary>
+      <description>strftime format used to render the time portion of the panel label.</description>
+    </key>
+    <key name="date-format" type="s">
+      <default>"%a %d %b"</default>
+      <summary>Date format string</summary>
+      <description>strftime format used to render the date portion. Empty hides the date.</description>
+    </key>
+    <key name="show-seconds" type="b">
+      <default>false</default>
+      <summary>Show seconds</summary>
+      <description>Append seconds to the time and tick once per second.</description>
+    </key>
+    <key name="show-date" type="b">
+      <default>true</default>
+      <summary>Show date</summary>
+      <description>Show the date alongside the time.</description>
+    </key>
+    <key name="show-week-numbers" type="b">
+      <default>false</default>
+      <summary>Show week numbers</summary>
+      <description>Show ISO week numbers in the calendar popover.</description>
+    </key>
+    <key name="first-day-of-week"
+         enum="io.github.dcristob.budgie-time-calendar.FirstDayOfWeek">
+      <default>"locale"</default>
+      <summary>First day of week</summary>
+      <description>Which day starts the week in the calendar. "locale" follows the system locale.</description>
+    </key>
+    <key name="custom-command" type="s">
+      <default>""</default>
+      <summary>Custom command</summary>
+      <description>Shell command run on middle-click. Empty disables.</description>
+    </key>
+    <key name="orientation-aware" type="b">
+      <default>true</default>
+      <summary>Orientation aware layout</summary>
+      <description>Stack the date below the time when the panel is vertical.</description>
+    </key>
+  </schema>
+</schemalist>
