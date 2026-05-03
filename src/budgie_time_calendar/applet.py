@@ -6,10 +6,11 @@ gi.require_version("Budgie", "3.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 
-from gi.repository import Budgie, Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Budgie, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from .calendar_popover import CalendarPopover
 from .formatter import build_label, tick_interval_seconds
+from .settings_dialog import SettingsDialog
 
 
 class TimeCalendarApplet(Budgie.Applet):
@@ -23,6 +24,11 @@ class TimeCalendarApplet(Budgie.Applet):
         self._timeout_id = 0
         self._popover_manager = None
         self._custom_command = ""  # GSettings binding lands in Task 10
+
+        self._settings = Gio.Settings.new_with_path(
+            "io.github.dcristob.budgie-time-calendar",
+            f"/com/solus-project/budgie-panel/instance/time-calendar/{uuid}/",
+        )
 
         self._button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
         self._button.connect("clicked", self._on_button_clicked)
@@ -40,8 +46,11 @@ class TimeCalendarApplet(Budgie.Applet):
         manager.register_popover(self._button, self._popover)
         self._popover_manager = manager
 
-    def supports_settings(self):
-        return False  # overridden in Task 9
+    def do_supports_settings(self):
+        return True
+
+    def do_get_settings_ui(self):
+        return SettingsDialog(self._settings)
 
     def do_destroy(self):
         self._cancel_tick()
@@ -58,7 +67,7 @@ class TimeCalendarApplet(Budgie.Applet):
 
     def _on_button_press(self, _button, event):
         if event.button != Gdk.BUTTON_MIDDLE:
-            return False  # let GTK fall through to "clicked" for left-click
+            return False
 
         if not self._custom_command.strip():
             return True
