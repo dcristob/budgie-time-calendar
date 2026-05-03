@@ -1,0 +1,10 @@
+[Plugin]
+Loader=python
+Module=budgie_time_calendar
+Name=Time & Calendar
+Description=Time, date and calendar applet for the Budgie panel
+Authors=David Cristóbal
+Copyright=Copyright © 2026 David Cristóbal
+Website=https://github.com/dcristob/budgie-time-calendar
+Icon=x-office-calendar
+Version=0.1
