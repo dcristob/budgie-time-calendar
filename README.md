@@ -28,6 +28,15 @@ Right-click the applet → Preferences. Available settings:
 
 The calendar's first day of week follows your system locale. Explicit override is planned for a future release (Gtk.Calendar in GTK 3 has no public API to set it independently of the locale).
 
+## Development
+
+This project uses [uv](https://github.com/astral-sh/uv) for the contributor workflow (dev virtualenv and running tests). uv is **not** required to install or run the applet — Budgie's plugin host loads the applet under your system Python.
+
+```bash
+uv sync --group dev    # create .venv and install pytest
+uv run pytest          # run the unit tests
+```
+
 ## Credits
 
 Inspired by [danielpinto8zz6/budgie-calendar-applet](https://github.com/danielpinto8zz6/budgie-calendar-applet). This project is a from-scratch reimplementation in Python with a tighter feature scope and stricter portability guarantees.
