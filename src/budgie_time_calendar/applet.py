@@ -68,7 +68,6 @@ class TimeCalendarApplet(Budgie.Applet):
         return SettingsDialog(self._settings)
 
     def do_panel_position_changed(self, position):
-        # PanelPosition.LEFT and RIGHT are vertical panels.
         vertical = position in (
             Budgie.PanelPosition.LEFT,
             Budgie.PanelPosition.RIGHT,
@@ -79,7 +78,6 @@ class TimeCalendarApplet(Budgie.Applet):
         else:
             self._label_box.set_orientation(Gtk.Orientation.HORIZONTAL)
             self._label_box.set_spacing(8)
-        # The wall-clock may have skewed (e.g., suspend/resume); resync.
         self._update_label()
 
     def do_destroy(self):
@@ -93,7 +91,6 @@ class TimeCalendarApplet(Budgie.Applet):
             self._reschedule_tick()
         if key == "show-week-numbers":
             self._apply_popover_settings()
-        # All keys can affect the rendered label, so re-render unconditionally.
         self._update_label()
 
     def _apply_popover_settings(self):
@@ -113,22 +110,46 @@ class TimeCalendarApplet(Budgie.Applet):
             self._popover_manager.show_popover(self._button)
 
     def _on_button_press(self, _button, event):
-        if event.button != Gdk.BUTTON_MIDDLE:
-            return False
-
-        command = self._settings.get_string("custom-command").strip()
-        if not command:
+        if event.button == Gdk.BUTTON_MIDDLE:
+            command = self._settings.get_string("custom-command").strip()
+            if not command:
+                return True
+            try:
+                ok, _pid = GLib.spawn_command_line_async(command)
+                if not ok:
+                    GLib.warning(
+                        f"budgie-time-calendar: custom command did not start: {command!r}"
+                    )
+            except GLib.Error as exc:
+                GLib.warning(f"budgie-time-calendar: custom command failed: {exc}")
             return True
 
-        try:
-            ok, _pid = GLib.spawn_command_line_async(command)
-            if not ok:
-                GLib.warning(
-                    f"budgie-time-calendar: custom command did not start: {command!r}"
-                )
-        except GLib.Error as exc:
-            GLib.warning(f"budgie-time-calendar: custom command failed: {exc}")
-        return True
+        if event.button == Gdk.BUTTON_SECONDARY:
+            self._show_about_menu(event)
+            return True
+
+        return False
+
+    def _show_about_menu(self, event):
+        menu = Gtk.Menu()
+        about_item = Gtk.MenuItem(label="About Time & Calendar")
+        about_item.connect("activate", self._on_about_activated)
+        menu.append(about_item)
+        menu.show_all()
+        menu.popup_at_pointer(event)
+
+    def _on_about_activated(self, _item):
+        dialog = Gtk.AboutDialog(
+            program_name="Time & Calendar",
+            version="0.1.0",
+            comments="Time, date and calendar applet for the Budgie panel.",
+            website="https://github.com/dcristob/budgie-time-calendar",
+            license_type=Gtk.License.MIT_X11,
+            authors=["David Cristóbal"],
+            transient_for=self.get_toplevel(),
+        )
+        dialog.run()
+        dialog.destroy()
 
     # Tick + render ------------------------------------------------------
 
