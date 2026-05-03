@@ -4,8 +4,9 @@ import gi
 
 gi.require_version("Budgie", "3.0")
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
 
-from gi.repository import Budgie, GLib, Gtk  # noqa: E402
+from gi.repository import Budgie, Gdk, GLib, Gtk  # noqa: E402
 
 from .calendar_popover import CalendarPopover
 from .formatter import build_label, tick_interval_seconds
@@ -21,9 +22,11 @@ class TimeCalendarApplet(Budgie.Applet):
         self._show_seconds = False
         self._timeout_id = 0
         self._popover_manager = None
+        self._custom_command = ""  # GSettings binding lands in Task 10
 
         self._button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
         self._button.connect("clicked", self._on_button_clicked)
+        self._button.connect("button-press-event", self._on_button_press)
         self.add(self._button)
 
         self._popover = CalendarPopover(self._button)
@@ -33,8 +36,6 @@ class TimeCalendarApplet(Budgie.Applet):
         self._update_label()
         self._reschedule_tick()
 
-    # Budgie passes the panel-wide popover manager here so popovers from
-    # different applets coordinate (only one open at a time).
     def do_update_popovers(self, manager):
         manager.register_popover(self._button, self._popover)
         self._popover_manager = manager
@@ -54,6 +55,24 @@ class TimeCalendarApplet(Budgie.Applet):
         else:
             self._popover.reset_to_today()
             self._popover_manager.show_popover(self._button)
+
+    def _on_button_press(self, _button, event):
+        if event.button != Gdk.BUTTON_MIDDLE:
+            return False  # let GTK fall through to "clicked" for left-click
+
+        if not self._custom_command.strip():
+            return True
+
+        try:
+            ok, _pid = GLib.spawn_command_line_async(self._custom_command)
+            if not ok:
+                GLib.warning(
+                    f"budgie-time-calendar: custom command did not start: "
+                    f"{self._custom_command!r}"
+                )
+        except GLib.Error as exc:
+            GLib.warning(f"budgie-time-calendar: custom command failed: {exc}")
+        return True
 
     def _reschedule_tick(self):
         self._cancel_tick()
