@@ -35,6 +35,16 @@ class TimeCalendarApplet(Budgie.Applet):
         self._button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
         self._button.connect("clicked", self._on_button_clicked)
         self._button.connect("button-press-event", self._on_button_press)
+
+        self._time_label = Gtk.Label()
+        self._date_label = Gtk.Label()
+        self._label_box = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL,
+            spacing=8,
+        )
+        self._label_box.pack_start(self._time_label, False, False, 0)
+        self._label_box.pack_start(self._date_label, False, False, 0)
+        self._button.add(self._label_box)
         self.add(self._button)
 
         self._popover = CalendarPopover(self._button)
@@ -56,6 +66,21 @@ class TimeCalendarApplet(Budgie.Applet):
 
     def do_get_settings_ui(self):
         return SettingsDialog(self._settings)
+
+    def do_panel_position_changed(self, position):
+        # PanelPosition.LEFT and RIGHT are vertical panels.
+        vertical = position in (
+            Budgie.PanelPosition.LEFT,
+            Budgie.PanelPosition.RIGHT,
+        )
+        if self._settings.get_boolean("orientation-aware") and vertical:
+            self._label_box.set_orientation(Gtk.Orientation.VERTICAL)
+            self._label_box.set_spacing(0)
+        else:
+            self._label_box.set_orientation(Gtk.Orientation.HORIZONTAL)
+            self._label_box.set_spacing(8)
+        # The wall-clock may have skewed (e.g., suspend/resume); resync.
+        self._update_label()
 
     def do_destroy(self):
         self._cancel_tick()
@@ -125,13 +150,19 @@ class TimeCalendarApplet(Budgie.Applet):
 
     def _update_label(self):
         try:
-            text = build_label(
-                datetime.now(),
+            now = datetime.now()
+            time_text = build_label(
+                now,
                 time_format=self._settings.get_string("time-format"),
-                date_format=self._settings.get_string("date-format"),
+                date_format="",
                 show_seconds=self._settings.get_boolean("show-seconds"),
-                show_date=self._settings.get_boolean("show-date"),
+                show_date=False,
             )
-            self._button.set_label(text)
+            date_format = self._settings.get_string("date-format")
+            show_date = self._settings.get_boolean("show-date") and bool(date_format)
+
+            self._time_label.set_text(time_text)
+            self._date_label.set_text(now.strftime(date_format) if show_date else "")
+            self._date_label.set_visible(show_date)
         except Exception as exc:
             GLib.warning(f"budgie-time-calendar: tick error: {exc}")
