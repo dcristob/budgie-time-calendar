@@ -11,8 +11,7 @@
     <value nick="sat" value="7"/>
   </enum>
 
-  <schema id="io.github.dcristob.budgie-time-calendar"
-          path="/com/solus-project/budgie-panel/instance/time-calendar/">
+  <schema id="io.github.dcristob.budgie-time-calendar">
     <key name="time-format" type="s">
       <default>"%H:%M"</default>
       <summary>Time format string</summary>
