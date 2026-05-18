@@ -147,6 +147,7 @@ class TimeCalendarApplet(Budgie.Applet):
             license_type=Gtk.License.MIT_X11,
             authors=["David Cristóbal"],
             transient_for=self.get_toplevel(),
+            logo_icon_name="x-office-calendar",
         )
         dialog.run()
         dialog.destroy()

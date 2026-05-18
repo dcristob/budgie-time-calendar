@@ -8,12 +8,27 @@ Shows the current time and date in your panel; click to open a month-calendar po
 
 Requires Budgie 10.x, GTK 3, GLib, PyGObject, and Meson. All of these are present on any Budgie install — there are no distro-specific dependencies.
 
+### Quick install
+
 ```bash
-meson setup build --prefix=/usr
-sudo meson install -C build
+./install.sh
 ```
 
 Restart `budgie-panel` (or log out and back in), then add the applet via **Budgie Desktop Settings → Panel → Add applet**.
+
+### Manual install
+
+```bash
+meson setup build --prefix=/usr
+sudo meson install -C build
+sudo glib-compile-schemas /usr/share/glib-2.0/schemas
+```
+
+### Uninstall
+
+```bash
+sudo ./install.sh --uninstall
+```
 
 ## Configuration
 
